@@ -11,6 +11,22 @@
 
 ---
 
+## Скриншоты
+
+### 3D карта и аналитика стола
+![3D карта стола](docs/screenshots/01_3d_view.png)
+
+### 2D тепловая карта с интерполяцией
+![2D тепловая карта](docs/screenshots/02_2d_heatmap.png)
+
+### Сравнение «До / После» (Разница / Diff)
+![Сравнение карт Diff](docs/screenshots/03_diff_view.png)
+
+### Калькулятор выравнивания углов и винтов
+![Выравнивание углов стола](docs/screenshots/04_leveling_guide.png)
+
+---
+
 ## Возможности
 
 - **Прямая работа с файлом и автообновление:**
@@ -71,6 +87,7 @@ BedMeshStudio/
 ├── app.py                     # Десктопный бэкенд (pywebview + WebView2)
 ├── parser.py                  # Парсер (Klipper, ZMod, Marlin, Prusa) + аналитика и интерполяция
 ├── ui/index.html              # Весь интерфейс (HTML + CSS + JS в одном файле)
+├── docs/screenshots/          # Скриншоты интерфейса для README
 ├── icon.ico                   # Иконка приложения
 ├── requirements.txt           # Зависимости Python
 ├── build_exe.bat              # Сборка автономного KlipperBedMesh.exe
