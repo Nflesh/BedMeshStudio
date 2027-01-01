@@ -2,6 +2,8 @@
 
 Современное офлайн Windows-приложение для анализа, диагностики и визуализации карты стола 3D-принтеров (**Klipper**, **ZMod**, **FlashForge**, **Creality**, **Elegoo**, **Bambu Lab**, **Prusa / Marlin** и любых сеток N×M).
 
+> Вдохновлено веб-инструментом [printer-hub.ru/klipper-bed-mesh-online](https://printer-hub.ru/klipper-bed-mesh-online).
+
 ## Состав репозитория (11 файлов)
 
 ```text

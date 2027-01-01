@@ -138,6 +138,28 @@ code {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.brand-credit:hover {
+  color: var(--accent);
 }
 
 /* Center File Command Bar */
@@ -1174,7 +1196,22 @@ html.dark .icon-moon { display: none; }
             <rect x="14" y="14" width="7" height="7" rx="1.8" fill="#F87171"/>
           </svg>
         </div>
-        <span class="brand-name">Bed Mesh</span>
+        <div class="brand-titles">
+          <span class="brand-name">Bed Mesh</span>
+          <a
+            id="creditLink"
+            class="brand-credit"
+            href="https://printer-hub.ru/klipper-bed-mesh-online"
+            title="Открыть исходный онлайн-инструмент printer-hub.ru"
+          >
+            <span>по мотивам printer-hub.ru</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -2602,6 +2639,13 @@ function bindDragAndDrop() {
 
 function bindEvents() {
   el.themeToggleBtn.addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+  el.creditLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    const url = el.creditLink.href;
+    const api = getApi();
+    if (api && api.open_external_url) api.open_external_url(url);
+    else window.open(url, "_blank", "noopener");
+  });
   el.browseBtn.addEventListener("click", browseFile);
   el.emptyBrowseBtn.addEventListener("click", browseFile);
   el.refreshBtn.addEventListener("click", () => loadFromPath(true, false));
@@ -2724,7 +2768,7 @@ function bindEvents() {
 
 async function initApp() {
   const ids = [
-    "dropOverlay", "filePathInput", "recentFilesList", "refreshBtn", "autoWatchBtn",
+    "dropOverlay", "creditLink", "filePathInput", "recentFilesList", "refreshBtn", "autoWatchBtn",
     "browseBtn", "openPrinterCfgBtn", "openManualBtn", "openGuideBtn", "themeToggleBtn", "globalErrorBar",
     "globalErrorText", "closeErrorBtn", "emptyState", "emptyBrowseBtn", "emptyManualBtn",
     "emptyPreset5Btn", "emptyPreset10Btn", "emptyGuideBtn", "workspace", "fileStatusBadge",

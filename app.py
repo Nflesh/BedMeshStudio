@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import sys
+import webbrowser
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -84,6 +85,12 @@ class BedMeshAPI:
             self._settings.update(prefs)
             _save_settings(self._settings)
         return {"ok": True}
+
+    def open_external_url(self, url: str) -> dict[str, Any]:
+        if isinstance(url, str) and url.startswith(("https://", "http://")):
+            webbrowser.open(url)
+            return {"ok": True}
+        return {"ok": False}
 
     def browse_file(self) -> dict[str, Any]:
         if self._window is None:
