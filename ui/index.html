@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Карта стола — Bed Mesh Studio</title>
+  <style>
+:root {
+  --bg-canvas: #f5f7fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-input: #ffffff;
+  --bg-hover: rgba(15, 23, 42, 0.05);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.12);
+  --accent-on: #ffffff;
+  --good: #10b981;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --blue: #3b82f6;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-text: #b91c1c;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 24px rgba(15, 23, 42, 0.08);
+  --radius-lg: 14px;
+  --radius-md: 9px;
+  --radius-sm: 7px;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #0b0d11;
+  --bg-surface: #12161e;
+  --bg-elevated: #181d27;
+  --bg-input: #0e1118;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b98ab;
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.15);
+  --accent-on: #042f2e;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --blue: #60a5fa;
+  --danger-bg: #2a1215;
+  --danger-border: #7f1d1d;
+  --danger-text: #fca5a5;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-canvas);
+  color: var(--text);
+  font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+.muted-xs { font-size: 12px; color: var(--text-muted); }
+
+code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+/* Top Command Bar */
+.topbar {
+  flex-shrink: 0;
+  z-index: 40;
+  height: 52px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  user-select: none;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Center File Command Bar */
+.file-bar {
+  flex: 1;
+  max-width: 760px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.file-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-path-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.file-path-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.btn-icon-primary {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--accent);
+  color: var(--accent-on);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-icon-primary:hover { background: var(--accent-hover); }
+.btn-icon-primary:active { transform: scale(0.95); }
+.btn-icon-primary.spinning .refresh-icon { animation: spin360 0.55s ease-in-out; }
+
+@keyframes spin360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.btn-watch {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-watch:hover { color: var(--text); border-color: var(--accent); }
+.btn-watch.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.watch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.btn-watch.active .watch-dot {
+  opacity: 1;
+  animation: pulseDot 1.6s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.55; }
+}
+
+.btn-ghost {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-icon-ghost {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-icon-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+html:not(.dark) .icon-sun { display: none; }
+html.dark .icon-moon { display: none; }
+
+/* Global Error Banner */
+.global-error {
+  max-width: 1220px;
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 500;
+}
+
+.error-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* Main Container */
+.main-container {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 18px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Empty State */
+.empty-state {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-card {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  padding: 40px 34px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-card h1 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.empty-desc {
+  margin: 0 0 24px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.empty-presets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* Buttons */
+.btn-primary {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-full { width: 100%; height: 42px; margin-top: 12px; }
+
+.btn-secondary {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+.chip-btn {
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* Context Bar */
+.context-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.context-left, .context-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-pill.unchanged {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.context-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.btn-mini {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+.btn-mini.pinned {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mini-select {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 12.5px;
+  outline: none;
+}
+.mini-select:focus { border-color: var(--accent); }
+
+/* 4-Card KPI Strip */
+.kpi-grid {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 960px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.kpi-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpi-value {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.kpi-value-sm {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.kpi-sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rating-tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: help;
+}
+.rating-info-icon {
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+.rating-excellent { background: rgba(16, 185, 129, 0.16); color: var(--good); }
+.rating-good { background: rgba(59, 130, 246, 0.16); color: var(--blue); }
+.rating-fair { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+.rating-poor { background: rgba(239, 68, 68, 0.16); color: var(--bad); }
+
+.rating-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 55;
+  width: 228px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  pointer-events: none;
+}
+
+.rating-tooltip-wrap:hover .rating-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.pop-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+}
+
+.pop-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pop-row.active-rate {
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pop-range {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.pop-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-excellent { background: var(--good); }
+.dot-good { background: var(--blue); }
+.dot-fair { background: var(--warn); }
+.dot-poor { background: var(--bad); }
+
+.diff-chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+.diff-better { background: rgba(16, 185, 129, 0.16); color: var(--good); }
+.diff-worse { background: rgba(239, 68, 68, 0.16); color: var(--bad); }
+.diff-same { background: var(--bg-elevated); color: var(--text-muted); }
+
+/* Main Visualization Panel */
+.viz-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.viz-header {
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.segmented-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.seg-btn {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.seg-btn:hover { color: var(--text); }
+.seg-btn.active {
+  background: var(--bg-surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.viz-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ctrl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ctrl-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ctrl-val {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 30px;
+  color: var(--text-secondary);
+}
+
+.mini-slider {
+  width: 78px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ctrl-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ctrl-toggle input {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+/* Charts */
+.viz-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#paneLevel {
+  overflow-y: auto;
+}
+
+.echarts-canvas {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.echarts-3d,
+.echarts-2d {
+  height: 100%;
+}
+
+.heatmap-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.corner-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 66px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+.corner-top { margin-bottom: -14px; position: relative; z-index: 2; }
+.corner-bottom { margin-top: -12px; position: relative; z-index: 2; }
+
+.diff-summary-bar {
+  text-align: center;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.sub-empty {
+  text-align: center;
+  padding: 64px 20px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.sub-empty p { margin: 0 0 12px; }
+
+/* Corner Leveling Guide */
+.level-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.level-title-block h3 {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+}
+
+.pitch-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bed-schematic {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.corner-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.corner-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.corner-action {
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.act-up { color: var(--blue); }
+.act-down { color: var(--bad); }
+.act-ok { color: var(--good); }
+
+.corner-detail {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.corner-center-card {
+  grid-column: 1 / -1;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.diagnosis-box {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Slide-Over Drawers */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  width: min(480px, 94vw);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-wide { width: min(600px, 94vw); }
+
+.drawer-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.drawer-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.drawer-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.presets-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.presets-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.mono-textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.mono-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.alert-error {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+  font-size: 12.5px;
+}
+
+/* Guide Tabs inside Drawer */
+.inst-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.inst-tab {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.inst-tab:hover { color: var(--text); }
+.inst-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.inst-pane p { margin: 0 0 10px; color: var(--text-secondary); }
+.inst-list { margin: 0 0 12px; padding-left: 18px; color: var(--text-secondary); }
+.inst-list li + li { margin-top: 6px; }
+
+.guide-section + .guide-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.guide-section h3 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.code-box {
+  margin: 10px 0 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* Drag & Drop Overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(11, 13, 17, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.drop-overlay-box {
+  padding: 36px 52px;
+  border-radius: 20px;
+  border: 2px dashed var(--accent);
+  background: var(--bg-surface);
+  text-align: center;
+  color: var(--accent);
+}
+
+.drop-title { font-size: 18px; font-weight: 700; margin-top: 10px; color: var(--text); }
+.drop-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 85;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+  </style>
+  <script src="vendor/echarts.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js'"></script>
+  <script src="vendor/echarts-gl.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js'"></script>
+</head>
+<body>
+  <!-- Drag & Drop Overlay -->
+  <div id="dropOverlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay-box">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <div class="drop-title">Отпустите файл для анализа</div>
+      <div class="drop-sub">printer.cfg, printer.log или текстовый файл с матрицей</div>
+    </div>
+  </div>
+
+  <!-- Top App Command Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="7" height="7" rx="1.8" fill="#60A5FA"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.8" fill="#FBBF24"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.8" fill="#34D399"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.8" fill="#F87171"/>
+          </svg>
+        </div>
+        <span class="brand-name">Bed Mesh</span>
+      </div>
+    </div>
+
+    <!-- Center File Command Bar -->
+    <div class="file-bar">
+      <div class="file-input-wrap">
+        <input
+          id="filePathInput"
+          type="text"
+          class="file-path-input"
+          list="recentFilesList"
+          placeholder="Путь к printer.cfg или printer.log..."
+          spellcheck="false"
+          autocomplete="off"
+        />
+        <datalist id="recentFilesList"></datalist>
+      </div>
+
+      <button id="refreshBtn" class="btn-icon-primary" type="button" title="Обновить из файла (F5)" aria-label="Обновить данные из файла">
+        <svg class="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+
+      <button id="autoWatchBtn" class="btn-watch" type="button" title="Автоматически обновлять при изменении файла">
+        <span class="watch-dot"></span>
+        <span>Авто</span>
+      </button>
+
+      <button id="browseBtn" class="btn-ghost" type="button" title="Выбрать файл на диске">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Обзор</span>
+      </button>
+
+      <button id="openPrinterCfgBtn" class="btn-ghost" type="button" title="Где взять printer.cfg и карту стола">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span>Printer.cfg</span>
+      </button>
+    </div>
+
+    <!-- Right Utilities -->
+    <div class="topbar-right">
+      <button id="openManualBtn" class="btn-ghost" type="button" title="Вставить данные вручную">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+        </svg>
+        <span>Ручной ввод</span>
+      </button>
+
+      <button id="openGuideBtn" class="btn-ghost" type="button" title="Как пользоваться приложением">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span>Гайд</span>
+      </button>
+
+      <button id="themeToggleBtn" class="btn-icon-ghost" type="button" title="Переключить тему" aria-label="Переключить тему">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inline Error Banner -->
+  <div id="globalErrorBar" class="global-error hidden" role="alert">
+    <span id="globalErrorText"></span>
+    <button id="closeErrorBtn" class="error-close" type="button" aria-label="Закрыть">×</button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <!-- Empty State (shown before first load) -->
+    <section id="emptyState" class="empty-state">
+      <div class="empty-card">
+        <div class="empty-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <h1>Анализатор карты стола 3D-принтера</h1>
+        <p class="empty-desc">
+          Откройте <code>printer.cfg</code> или <code>printer.log</code>, перетащите файл прямо в это окно или вставьте матрицу вручную.
+          После перекалибровки нажимайте <strong>⟳</strong> или включите режим <strong>Авто</strong>.
+        </p>
+
+        <div class="empty-actions">
+          <button id="emptyBrowseBtn" class="btn-primary" type="button">Выбрать файл</button>
+          <button id="emptyManualBtn" class="btn-secondary" type="button">Вставить вручную</button>
+        </div>
+
+        <div class="empty-presets">
+          <span class="muted-xs">Или посмотрите на примере:</span>
+          <button id="emptyPreset5Btn" class="chip-btn" type="button">Сетка 5×5 (Klipper)</button>
+          <button id="emptyPreset10Btn" class="chip-btn" type="button">Сетка 10×10 (лог)</button>
+          <button id="emptyGuideBtn" class="chip-btn" type="button">Как получить карту?</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Workspace -->
+    <div id="workspace" class="workspace hidden">
+      <!-- Context & Quick Action Bar -->
+      <div class="context-bar">
+        <div class="context-left">
+          <span id="fileStatusBadge" class="status-pill hidden">
+            <span class="status-dot"></span>
+            <span id="fileStatusText"></span>
+          </span>
+          <span id="meshSummary" class="context-meta tabular-nums"></span>
+          <div id="profileSelectorWrap" class="profile-wrap hidden">
+            <select id="profileSelect" class="mini-select" aria-label="Выбор профиля"></select>
+          </div>
+        </div>
+
+        <div class="context-right">
+          <button id="pinBaselineBtn" class="btn-mini" type="button" title="Зафиксировать текущую карту как базу для сравнения">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 17v5"/>
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+            </svg>
+            <span id="pinBaselineLabel">Зафиксировать базу</span>
+          </button>
+
+          <button id="copyReportBtn" class="btn-mini" type="button" title="Скопировать текстовый отчёт в буфер обмена">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Отчёт</span>
+          </button>
+
+          <button id="savePngBtn" class="btn-mini" type="button" title="Сохранить текущий график в PNG">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>PNG</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Card KPI Strip -->
+      <section class="kpi-grid" aria-label="Метрики карты стола">
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Дельта (размах)</span>
+            <div class="rating-tooltip-wrap">
+              <span id="kpiRatingBadge" class="rating-badge">
+                <span id="kpiRatingText"></span>
+                <svg class="rating-info-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </span>
+              <div class="rating-popover" role="tooltip">
+                <div class="pop-title">Шкала оценки ровности стола</div>
+                <div class="pop-row" data-rate="excellent"><span class="pop-dot dot-excellent"></span><span>Отлично</span><span class="pop-range tabular-nums">≤ 0,15 мм</span></div>
+                <div class="pop-row" data-rate="good"><span class="pop-dot dot-good"></span><span>Хорошо</span><span class="pop-range tabular-nums">0,15 – 0,30 мм</span></div>
+                <div class="pop-row" data-rate="fair"><span class="pop-dot dot-fair"></span><span>Подстроить</span><span class="pop-range tabular-nums">0,30 – 0,50 мм</span></div>
+                <div class="pop-row" data-rate="poor"><span class="pop-dot dot-poor"></span><span>Перекос</span><span class="pop-range tabular-nums">&gt; 0,50 мм</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpiDelta" class="kpi-value tabular-nums">0,000 мм</span>
+            <span id="kpiDeltaDiff" class="diff-chip hidden tabular-nums"></span>
+          </div>
+          <div id="kpiDeltaSub" class="kpi-sub tabular-nums">Разница между max и min</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Минимум / Максимум</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpiMinMax" class="kpi-value-sm tabular-nums">—</span>
+          </div>
+          <div id="kpiMinMaxPos" class="kpi-sub tabular-nums">—</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Ровность (RMS)</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpiRms" class="kpi-value tabular-nums">0,000 мм</span>
+          </div>
+          <div id="kpiWarpage" class="kpi-sub tabular-nums">Кривизна пластины: —</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Наклон стола (Tilt)</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpiTilt" class="kpi-value-sm tabular-nums">—</span>
+          </div>
+          <div id="kpiTiltHint" class="kpi-sub">—</div>
+        </div>
+      </section>
+
+      <!-- Main Visualization Panel -->
+      <section class="viz-panel">
+        <div class="viz-header">
+          <div class="segmented-tabs" role="tablist">
+            <button id="tab3d" class="seg-btn active" role="tab" data-view="3d" type="button">3D карта</button>
+            <button id="tab2d" class="seg-btn" role="tab" data-view="2d" type="button">2D карта</button>
+            <button id="tabDiff" class="seg-btn" role="tab" data-view="diff" type="button">
+              <span>Разница</span>
+              <span id="diffTabDot" class="tab-dot hidden"></span>
+            </button>
+            <button id="tabLevel" class="seg-btn" role="tab" data-view="level" type="button">Выравнивание</button>
+          </div>
+
+          <div id="chartControls" class="viz-controls">
+            <label id="zScaleWrap" class="ctrl-item">
+              <span class="ctrl-label">Масштаб Z</span>
+              <input id="zScaleSlider" type="range" min="1" max="8" step="0.5" value="2.5" class="mini-slider" />
+              <span id="zScaleVal" class="ctrl-val tabular-nums">2,5×</span>
+            </label>
+
+            <label id="wireframeWrap" class="ctrl-toggle">
+              <input id="wireframeToggle" type="checkbox" checked />
+              <span>Сетка</span>
+            </label>
+
+            <label id="interpWrap" class="ctrl-toggle">
+              <input id="interpToggle" type="checkbox" checked />
+              <span>Интерполяция</span>
+            </label>
+
+            <select id="colormapSelect" class="mini-select" title="Цветовая палитра" aria-label="Цветовая палитра">
+              <option value="rdylbu">RdYlBu (Классика)</option>
+              <option value="viridis">Viridis</option>
+              <option value="turbo">Turbo (Контраст)</option>
+              <option value="mono">Монохром</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 3D Pane -->
+        <div id="pane3d" class="viz-body">
+          <div id="chart3d" class="echarts-canvas echarts-3d"></div>
+        </div>
+
+        <!-- 2D Pane -->
+        <div id="pane2d" class="viz-body hidden">
+          <div class="heatmap-shell">
+            <div class="corner-row corner-top">
+              <span>задний левый</span>
+              <span>задний правый</span>
+            </div>
+            <div id="chart2d" class="echarts-canvas echarts-2d"></div>
+            <div class="corner-row corner-bottom">
+              <span>передний левый</span>
+              <span>передний правый</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diff Pane -->
+        <div id="paneDiff" class="viz-body hidden">
+          <div id="diffEmptyBox" class="sub-empty hidden">
+            <p>Нет базовой карты для сравнения.</p>
+            <p class="muted-xs">Нажмите «Зафиксировать базу» перед регулировкой стола — или просто обновите <code>printer.cfg</code> кнопкой <strong>⟳</strong> после перекалибровки, и предыдущая карта сохранится автоматически.</p>
+            <button id="diffPinNowBtn" class="btn-primary" type="button">Зафиксировать текущую карту как базу</button>
+          </div>
+          <div id="diffChartWrap" class="heatmap-shell hidden">
+            <div id="diffSummaryBar" class="diff-summary-bar tabular-nums"></div>
+            <div class="corner-row corner-top">
+              <span>задний левый</span>
+              <span>задний правый</span>
+            </div>
+            <div id="chartDiff" class="echarts-canvas echarts-2d"></div>
+            <div class="corner-row corner-bottom">
+              <span>передний левый</span>
+              <span>передний правый</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leveling / Corner Screw Calculator Pane -->
+        <div id="paneLevel" class="viz-body hidden">
+          <div class="level-toolbar">
+            <div class="level-title-block">
+              <h3>Подсказка по выравниванию углов стола</h3>
+              <p class="muted-xs">Отклонения углов рассчитаны относительно средней высоты стола. Положительное значение — угол выше нормы (нужно опустить), отрицательное — ниже (поднять).</p>
+            </div>
+            <div class="pitch-selector">
+              <span class="ctrl-label">Резьба винтов:</span>
+              <select id="screwPitchSelect" class="mini-select">
+                <option value="0.5">M3 (0,5 мм/об)</option>
+                <option value="0.7">M4 (0,7 мм/об)</option>
+                <option value="0">Только мм</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bed-schematic">
+            <div id="cornerBL" class="corner-card"></div>
+            <div id="cornerBR" class="corner-card"></div>
+            <div id="cornerCenter" class="corner-center-card"></div>
+            <div id="cornerFL" class="corner-card"></div>
+            <div id="cornerFR" class="corner-card"></div>
+          </div>
+
+          <div id="levelDiagnosis" class="diagnosis-box"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Slide-Over Drawer Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+  <!-- Drawer 1: Manual Input -->
+  <aside id="manualDrawer" class="drawer hidden" aria-label="Ручной ввод данных">
+    <div class="drawer-header">
+      <h2>Ручной ввод данных</h2>
+      <button class="drawer-close" data-close-drawer type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="presets-bar">
+        <span class="muted-xs">Быстрый пример:</span>
+        <div class="presets-group">
+          <button id="presetSmallBtn" class="chip-btn" type="button">Сетка 5×5 (Klipper)</button>
+          <button id="presetLargeBtn" class="chip-btn" type="button">Сетка 10×10 (лог)</button>
+        </div>
+      </div>
+
+      <textarea
+        id="manualInput"
+        class="mono-textarea"
+        rows="12"
+        wrap="off"
+        spellcheck="false"
+        placeholder="Вставьте блок [bed_mesh ...] целиком, вывод BED_MESH_OUTPUT, Marlin M420 V / G29 T, Prusa G81 или обычную матрицу чисел..."
+      ></textarea>
+
+      <div id="manualErrorBox" class="alert-error hidden" role="alert"></div>
+
+      <button id="buildBtn" class="btn-primary btn-full" type="button">Построить карту</button>
+    </div>
+  </aside>
+
+  <!-- Drawer 2: App Usage Guide -->
+  <aside id="guideDrawer" class="drawer drawer-wide hidden" aria-label="Гайд по приложению">
+    <div class="drawer-header">
+      <h2>Гайд: как пользоваться приложением</h2>
+      <button class="drawer-close" data-close-drawer type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="drawer-body guide-content">
+      <section class="guide-section">
+        <h3>1. Загрузка карты стола</h3>
+        <ul class="inst-list">
+          <li><strong>Через файл (основной режим):</strong> нажмите <strong>«Обзор»</strong> или введите путь к <code>printer.cfg</code> / <code>printer.log</code> в верхнюю строку и нажмите <code>Enter</code>. Последние 6 файлов сохраняются в выпадающем списке строки пути.</li>
+          <li><strong>Drag &amp; Drop:</strong> просто перетащите файл с картой стола в любое место окна.</li>
+          <li><strong>Вручную:</strong> нажмите <strong>«Ручной ввод»</strong> в правом верхнем углу — можно вставить блок <code>[bed_mesh ...]</code>, вывод <code>BED_MESH_OUTPUT</code>, Marlin <code>M420 V</code> / <code>G29 T</code>, Prusa <code>G81</code> или загрузить встроенные примеры.</li>
+          <li><strong>Несколько профилей:</strong> если в файле сохранено несколько сеток, выберите нужную в выпадающем списке над карточками метрик.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h3>2. Обновление после калибровки</h3>
+        <ul class="inst-list">
+          <li><strong>Вручную:</strong> нажмите зелёную кнопку <strong>⟳</strong> справа от пути (или клавишу <code>F5</code> / <code>Ctrl+R</code>). Приложение перечитает файл и покажет, были ли изменения.</li>
+          <li><strong>Режим «Авто»:</strong> нажмите кнопку <strong>«Авто»</strong> рядом с <strong>⟳</strong>. Пока горит зелёный индикатор, программа каждые 1,5 секунды проверяет файл и сама перестраивает карту, как только он обновится на фоне.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h3>3. Расшифровка 4 карточек метрик</h3>
+        <ul class="inst-list">
+          <li><strong>Дельта (размах):</strong> разница между самой высокой и самой низкой точкой стола. Цветной бейдж оценивает состояние: <code>Отлично</code> (≤ 0,15 мм), <code>Хорошо</code> (≤ 0,30 мм), <code>Подстроить</code> (≤ 0,50 мм), <code>Перекос</code> (&gt; 0,50 мм).</li>
+          <li><strong>Минимум / Максимум:</strong> точные координаты <code>(X; Y)</code> самой глубокой ямы и самого высокого пика.</li>
+          <li><strong>Ровность (RMS) и кривизна:</strong> общее отклонение точек и остаточная кривизна пластины <em>без учёта наклона</em>. Если кривизна мала, а дельта велика — стол просто наклонён и легко правится винтами.</li>
+          <li><strong>Наклон (Tilt X / Y):</strong> перепад высоты от края до края с подсказкой, какая сторона выше.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h3>4. Вкладки визуализации и инструменты</h3>
+        <ul class="inst-list">
+          <li><strong>3D карта:</strong> крутите поверхность мышью, приближайте колёсиком. Используйте ползунок <strong>Масштаб Z</strong> для усиления рельефа, переключатели <strong>Сетка</strong> / <strong>Интерполяция</strong> и выбор <strong>палитры</strong>.</li>
+          <li><strong>2D карта:</strong> тепловая карта со значениями в каждой точке и подписями сторон стола. При наведении показываются точные <code>X, Y, Z</code>.</li>
+          <li><strong>Разница (Diff):</strong> сравнение «До / После». Перед регулировкой нажмите <strong>«Зафиксировать базу»</strong> (или просто обновите файл кнопкой <strong>⟳</strong> — старая карта запомнится автоматически). Синий цвет — точка опустилась, красный — поднялась.</li>
+          <li><strong>Выравнивание:</strong> схема 4 углов стола + центр с рекомендациями <strong>↑ Поднять / ↓ Опустить</strong> в миллиметрах и оборотах винта (<code>M3</code> / <code>M4</code>) + автоматический диагноз (наклон или деформация пластины).</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h3>5. Экспорт и горячие клавиши</h3>
+        <ul class="inst-list">
+          <li><strong>Отчёт:</strong> копирует краткую текстовую сводку метрик в буфер обмена (удобно отправлять в чат или заметки).</li>
+          <li><strong>PNG:</strong> сохраняет текущий 3D, 2D или Diff график в высоком разрешении.</li>
+          <li><strong>Клавиши:</strong> <code>F5</code> / <code>Ctrl+R</code> — обновить файл · <code>Enter</code> в строке пути — загрузить · <code>Esc</code> — закрыть боковую панель.</li>
+        </ul>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Drawer 3: Where to get printer.cfg / bed mesh -->
+  <aside id="printerCfgDrawer" class="drawer drawer-wide hidden" aria-label="Как получить printer.cfg и карту стола">
+    <div class="drawer-header">
+      <h2>Как получить printer.cfg и карту стола</h2>
+      <button class="drawer-close" data-close-drawer type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="inst-tabs" role="tablist">
+        <button class="inst-tab active" data-inst="klipper" type="button">Klipper</button>
+        <button class="inst-tab" data-inst="zmod" type="button">ZMod</button>
+        <button class="inst-tab" data-inst="flashforge" type="button">FlashForge</button>
+        <button class="inst-tab" data-inst="creality" type="button">Creality</button>
+        <button class="inst-tab" data-inst="elegoo" type="button">Elegoo</button>
+        <button class="inst-tab" data-inst="bambu" type="button">Bambu Lab</button>
+        <button class="inst-tab" data-inst="marlin" type="button">Prusa / Marlin</button>
+      </div>
+
+      <div id="inst-klipper" class="inst-pane">
+        <p><strong>Универсальный способ для любого принтера на Klipper (Voron, RatRig, QIDI, Sovol, Anycubic и др.):</strong></p>
+        <ul class="inst-list">
+          <li><strong>Через файл <code>printer.cfg</code> (рекомендуется):</strong> откройте <strong>Mainsail</strong> или <strong>Fluidd</strong> → <code>Конфигурация (Machine)</code> → скачайте <code>printer.cfg</code> или подключите папку <code>~/printer_data/config/</code> по сети (Samba / SFTP / SSHFS).</li>
+          <li>Укажите путь к файлу в верхней строке. Включите режим <strong>Авто</strong> или нажимайте <strong>⟳</strong> (<code>F5</code>) после новой калибровки (<code>BED_MESH_CALIBRATE</code> + <code>SAVE_CONFIG</code>).</li>
+          <li><strong>Через консоль:</strong> выполните <code>BED_MESH_OUTPUT</code> и вставьте строки с префиксом <code>//</code> в окно «Ввод».</li>
+        </ul>
+        <pre class="code-box"><code>#*# [bed_mesh default]
+#*# points =
+#*#       -1.600000, -1.607500, -1.597500, -1.612500, -1.655000
+#*#       -1.672500, -1.547500, -1.555000, -1.547500, -1.612500</code></pre>
+        <p><strong>Как читать карту:</strong> левая верхняя точка таблицы — ближний левый угол стола (<code>min_x</code>, <code>min_y</code>). Слева направо — ось X, строки сверху вниз — ось Y от ближнего края к дальнему.</p>
+      </div>
+
+      <div id="inst-zmod" class="inst-pane hidden">
+        <p><strong>Прошивка ZMod (Fluidd / Mainsail):</strong></p>
+        <ul class="inst-list">
+          <li>Выполните калибровку стола из меню принтера или командой <code>BED_MESH_CALIBRATE</code> + <code>SAVE_CONFIG</code>.</li>
+          <li>Откройте <strong>Fluidd / Mainsail</strong> (<code>http://&lt;IP-принтера&gt;:4408</code> или <code>:80</code>) → <code>Конфигурация</code> → <code>printer.cfg</code>.</li>
+          <li>Скачайте <code>printer.cfg</code> или подключите по сети (SFTP / SSHFS), укажите путь сверху и обновляйте кнопкой <strong>⟳</strong>.</li>
+          <li>Также поддерживается прямое открытие файла <code>printer.log</code> с секцией <code>[bed_mesh MESH_DATA]</code>.</li>
+        </ul>
+      </div>
+
+      <div id="inst-flashforge" class="inst-pane hidden">
+        <p><strong>Принтеры FlashForge (стоковая прошивка):</strong></p>
+        <ul class="inst-list">
+          <li><strong>Вариант 1 — <code>printer.cfg</code> через инженерное меню / USB:</strong> после процедуры <code>Leveling</code> выгрузите <code>printer.cfg</code> и укажите его путь в верхней строке.</li>
+          <li><strong>Вариант 2 — выгрузка логов:</strong> на экране принтера откройте <code>Settings → Basic Settings → Copy Logs</code>, распакуйте <code>.zip</code>-архив и выберите файл <code>usr/data/logs/printer.log</code>.</li>
+        </ul>
+        <pre class="code-box"><code>[bed_mesh MESH_DATA]
+version = 1
+points =
+    0.165000, 0.145000, 0.112500, ...
+min_x = 0.0
+max_x = 249.93
+min_y = 0.0
+max_y = 249.93</code></pre>
+      </div>
+
+      <div id="inst-creality" class="inst-pane hidden">
+        <p><strong>Принтеры Creality (Creality OS / Klipper / Marlin):</strong></p>
+        <ul class="inst-list">
+          <li><strong>Creality OS / Klipper:</strong> включите root-доступ (или установите Fluidd/Mainsail через Helper Script). Откройте веб-интерфейс (<code>:4408</code> / <code>:4409</code>) → <code>printer.cfg</code> или подключитесь по SFTP к <code>/usr/data/printer_data/config/printer.cfg</code>.</li>
+          <li><strong>Creality на Marlin:</strong> выполните в терминале (Pronterface / OctoPrint) команду <code>M420 V</code> или <code>G29 T</code> и вставьте таблицу в окно «Ввод».</li>
+        </ul>
+      </div>
+
+      <div id="inst-elegoo" class="inst-pane hidden">
+        <p><strong>Принтеры Elegoo (Klipper / Fluidd и Marlin):</strong></p>
+        <ul class="inst-list">
+          <li><strong>Klipper-принтеры Elegoo:</strong> откройте IP принтера в браузере (<strong>Fluidd</strong>) → <code>Конфигурация</code> → <code>printer.cfg</code> (или по SSH/SFTP: <code>/home/mks/printer_data/config/printer.cfg</code>). Все профили (<code>6</code>, <code>11</code>, <code>default</code>) появятся в списке выбора.</li>
+          <li><strong>Marlin-принтеры Elegoo:</strong> отправьте <code>M420 V</code> в терминале и вставьте таблицу в окно «Ввод».</li>
+        </ul>
+      </div>
+
+      <div id="inst-bambu" class="inst-pane hidden">
+        <p><strong>Принтеры Bambu Lab:</strong></p>
+        <ul class="inst-list">
+          <li>В штатной прошивке <code>printer.cfg</code> не используется, но карту высот можно получить через экспорт диагностических логов или сторонние прошивки/утилиты (например, X1Plus и аналоги), выгружающие таблицу высот <code>Z</code>.</li>
+          <li>Сохраните матрицу в <code>.txt</code> и откройте через «Обзор», либо вставьте напрямую в окно «Ввод».</li>
+          <li>Чтобы задать точные габариты стола (например, <code>0…256 мм</code>), добавьте заголовок:</li>
+        </ul>
+        <pre class="code-box"><code>[bed_mesh bambu]
+points =
+    0.045, 0.020, -0.010, -0.025, -0.040
+    0.030, 0.010, -0.005, -0.015, -0.030
+min_x = 0
+max_x = 256
+min_y = 0
+max_y = 256</code></pre>
+      </div>
+
+      <div id="inst-marlin" class="inst-pane hidden">
+        <p><strong>Prusa, Marlin (OctoPrint / Pronterface) и любые сетки N×M:</strong></p>
+        <ul class="inst-list">
+          <li><strong>Marlin:</strong> выполните <code>M420 V</code> (Bilinear) или <code>G29 T</code> (UBL) и вставьте таблицу в окно «Ввод» — парсер автоматически распознаёт индексы и префиксы <code>Recv:</code>.</li>
+          <li><strong>Prusa:</strong> выполните <code>G81</code> (после <code>G80</code>) и скопируйте блок <code>Measured points:</code>.</li>
+          <li><strong>Любые сетки N×M:</strong> поддерживаются любые прямоугольные матрицы чисел через пробел или запятую.</li>
+        </ul>
+        <pre class="code-box"><code>Bilinear Leveling Grid:
+      0      1      2
+ 0 -0.050 +0.010 +0.045
+ 1 -0.030 +0.000 +0.020
+ 2 -0.010 -0.025 +0.015</code></pre>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+"use strict";
+
+const PRESET_SMALL = `#*#       -1.600000, -1.607500, -1.597500, -1.612500, -1.655000
+#*#       -1.672500, -1.547500, -1.555000, -1.547500, -1.612500
+#*#       -1.660000, -1.585000, -1.525000, -1.522500, -1.587500
+#*#       -1.642500, -1.645000, -1.520000, -1.590000, -1.637500
+#*#       -1.705000, -1.697500, -1.642500, -1.705000, -1.755000`;
+
+const PRESET_LARGE = `[bed_mesh MESH_DATA]
+version = 1
+points =
+    0.165000, 0.145000, 0.112500, 0.087500, 0.047500, -0.002500, -0.067500, -0.145000, -0.232500, -0.343000
+    0.177500, 0.155000, 0.125000, 0.095000, 0.055000, 0.007500, -0.055000, -0.127500, -0.212500, -0.315000
+    0.185000, 0.162500, 0.132500, 0.102500, 0.065000, 0.017500, -0.042500, -0.112500, -0.195000, -0.292500
+    0.192500, 0.170000, 0.140000, 0.110000, 0.072500, 0.025000, -0.032500, -0.097500, -0.177500, -0.270000
+    0.197500, 0.175000, 0.145000, 0.115000, 0.080000, 0.032500, -0.022500, -0.085000, -0.160000, -0.250000
+    0.202500, 0.180000, 0.152500, 0.122500, 0.085000, 0.040000, -0.015000, -0.075000, -0.147500, -0.232500
+    0.205000, 0.185000, 0.157500, 0.127500, 0.092500, 0.045000, -0.007500, -0.065000, -0.135000, -0.217500
+    0.207500, 0.187500, 0.160000, 0.132500, 0.097500, 0.052500, 0.000000, -0.057500, -0.125000, -0.205000
+    0.210000, 0.190000, 0.165000, 0.137500, 0.102500, 0.057500, 0.005000, -0.050000, -0.115000, -0.192500
+    0.212000, 0.192500, 0.167500, 0.140000, 0.107500, 0.062500, 0.012500, -0.042500, -0.105000, -0.180000
+x_count = 10
+y_count = 10
+min_x = 0.0
+max_x = 249.93
+min_y = 0.0
+max_y = 249.93`;
+
+const COLORMAPS = {
+  rdylbu: ["#313695", "#4575b4", "#74add1", "#abd9e9", "#e0f3f8", "#ffffbf", "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026"],
+  viridis: ["#440154", "#482878", "#3e4989", "#31688e", "#26828e", "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725"],
+  turbo: ["#30123b", "#466be3", "#28bbec", "#32f298", "#a4fc3c", "#faba39", "#f66b19", "#cb2a04", "#7a0403"],
+  mono: ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"],
+};
+
+const DIFF_COLORS = ["#1d4ed8", "#3b82f6", "#93c5fd", "#f1f5f9", "#fca5a5", "#ef4444", "#b91c1c"];
+
+const RATINGS = {
+  excellent: { label: "Отлично", cls: "rating-excellent" },
+  good: { label: "Хорошо", cls: "rating-good" },
+  fair: { label: "Подстроить", cls: "rating-fair" },
+  poor: { label: "Перекос", cls: "rating-poor" },
+};
+
+const state = {
+  theme: "dark",
+  activeView: "3d", // "3d" | "2d" | "diff" | "level"
+  interpolation: true,
+  wireframe: true,
+  zScale: 2.5,
+  colormap: "rdylbu",
+  autoWatch: false,
+  screwPitch: 0.5,
+  profiles: [],
+  activeProfileIndex: 0,
+  baselineProfile: null,
+  baselinePinned: false,
+  watchTimer: null,
+  toastTimer: null,
+  chart3d: null,
+  chart2d: null,
+  chartDiff: null,
+};
+
+const el = {};
+
+function fmtRu(num, decimals) {
+  return Number(num).toFixed(decimals).replace(".", ",");
+}
+
+function fmtSigned(num, decimals) {
+  const n = Number(num);
+  const sign = n > 0 ? "+" : "";
+  return sign + n.toFixed(decimals).replace(".", ",");
+}
+
+function fmtAxisRange(num) {
+  const rounded = Math.round(num * 10) / 10;
+  if (Math.abs(rounded - Math.round(rounded)) < 1e-6) return String(Math.round(rounded));
+  return rounded.toFixed(1).replace(".", ",");
+}
+
+function getApi() {
+  return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+}
+
+function showToast(msg) {
+  el.toast.textContent = msg;
+  el.toast.classList.remove("hidden");
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => el.toast.classList.add("hidden"), 2600);
+}
+
+function showGlobalError(msg) {
+  if (!msg) {
+    el.globalErrorBar.classList.add("hidden");
+    return;
+  }
+  el.globalErrorText.textContent = msg;
+  el.globalErrorBar.classList.remove("hidden");
+}
+
+function applyTheme(theme) {
+  state.theme = theme === "light" ? "light" : "dark";
+  document.documentElement.classList.toggle("dark", state.theme === "dark");
+  const api = getApi();
+  if (api) api.save_preferences({ theme: state.theme });
+  if (state.profiles.length > 0) renderWorkspace();
+}
+
+function updateRecentDatalist(files) {
+  el.recentFilesList.innerHTML = "";
+  (files || []).forEach((path) => {
+    const opt = document.createElement("option");
+    opt.value = path;
+    el.recentFilesList.appendChild(opt);
+  });
+}
+
+function setFileStatus(text, isChanged) {
+  if (!text) {
+    el.fileStatusBadge.classList.add("hidden");
+    return;
+  }
+  el.fileStatusText.textContent = text;
+  el.fileStatusBadge.classList.toggle("unchanged", !isChanged);
+  el.fileStatusBadge.classList.remove("hidden");
+}
+
+function getActiveProfile() {
+  if (!state.profiles.length) return null;
+  return state.profiles[state.activeProfileIndex] || state.profiles[0];
+}
+
+function getChartPalette() {
+  const isDark = state.theme === "dark";
+  return {
+    text: isDark ? "#E2E8F0" : "#0F172A",
+    muted: isDark ? "#8B98AB" : "#64748B",
+    gridLine: isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(15, 23, 42, 0.12)",
+    axisLine: isDark ? "#334155" : "#94A3B8",
+    tooltipBg: isDark ? "#181D27" : "#FFFFFF",
+    tooltipBorder: isDark ? "#2E3748" : "#E2E8F0",
+    bg: isDark ? "#12161E" : "#FFFFFF",
+  };
+}
+
+function setProfiles(profiles, defaultIndex, captureAutoBaseline) {
+  const prev = getActiveProfile();
+  if (captureAutoBaseline && prev && !state.baselinePinned) {
+    state.baselineProfile = prev;
+  }
+
+  state.profiles = profiles || [];
+  state.activeProfileIndex =
+    typeof defaultIndex === "number" && defaultIndex >= 0 && defaultIndex < state.profiles.length
+      ? defaultIndex
+      : Math.max(0, state.profiles.length - 1);
+
+  if (state.profiles.length > 1) {
+    el.profileSelect.innerHTML = "";
+    state.profiles.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `${p.name} (${p.x_count}×${p.y_count})`;
+      el.profileSelect.appendChild(opt);
+    });
+    el.profileSelect.value = String(state.activeProfileIndex);
+    el.profileSelectorWrap.classList.remove("hidden");
+  } else {
+    el.profileSelectorWrap.classList.add("hidden");
+  }
+
+  if (state.profiles.length > 0) {
+    el.emptyState.classList.add("hidden");
+    el.workspace.classList.remove("hidden");
+    renderWorkspace();
+  }
+}
+
+function updateBaselineUI() {
+  const hasBase = Boolean(state.baselineProfile);
+  el.diffTabDot.classList.toggle("hidden", !hasBase);
+  el.pinBaselineBtn.classList.toggle("pinned", state.baselinePinned);
+  el.pinBaselineLabel.textContent = state.baselinePinned ? "Сбросить базу" : "Зафиксировать базу";
+}
+
+function renderKPIs(profile) {
+  el.kpiDelta.textContent = `${fmtRu(profile.delta, 3)} мм`;
+
+  const rating = RATINGS[profile.rating] || RATINGS.good;
+  el.kpiRatingText.textContent = rating.label;
+  el.kpiRatingBadge.className = `rating-badge ${rating.cls}`;
+  document.querySelectorAll(".rating-popover .pop-row").forEach((row) => {
+    row.classList.toggle("active-rate", row.dataset.rate === profile.rating);
+  });
+
+  // Baseline delta diff chip
+  if (state.baselineProfile) {
+    const diff = profile.delta - state.baselineProfile.delta;
+    el.kpiDeltaDiff.classList.remove("hidden", "diff-better", "diff-worse", "diff-same");
+    if (Math.abs(diff) < 0.0005) {
+      el.kpiDeltaDiff.textContent = "0,000";
+      el.kpiDeltaDiff.classList.add("diff-same");
+    } else if (diff < 0) {
+      el.kpiDeltaDiff.textContent = `▼ ${fmtRu(diff, 3)}`;
+      el.kpiDeltaDiff.classList.add("diff-better");
+    } else {
+      el.kpiDeltaDiff.textContent = `▲ +${fmtRu(diff, 3)}`;
+      el.kpiDeltaDiff.classList.add("diff-worse");
+    }
+  } else {
+    el.kpiDeltaDiff.classList.add("hidden");
+  }
+
+  el.kpiDeltaSub.textContent = `Среднее Z: ${fmtRu(profile.mean_z, 3)} мм`;
+
+  el.kpiMinMax.textContent = `${fmtRu(profile.min_z, 3)} … ${fmtRu(profile.max_z, 3)} мм`;
+  const mn = profile.min_pos;
+  const mx = profile.max_pos;
+  el.kpiMinMaxPos.textContent =
+    `Яма (${fmtAxisRange(mn.x)}; ${fmtAxisRange(mn.y)}) · Пик (${fmtAxisRange(mx.x)}; ${fmtAxisRange(mx.y)})`;
+
+  el.kpiRms.textContent = `${fmtRu(profile.rms, 3)} мм`;
+  el.kpiWarpage.textContent = `Кривизна без наклона: ${fmtRu(profile.plane_rms, 3)} мм`;
+
+  const tx = profile.tilt_x || 0;
+  const ty = profile.tilt_y || 0;
+  el.kpiTilt.textContent = `X: ${fmtSigned(tx, 3)} · Y: ${fmtSigned(ty, 3)} мм`;
+
+  const absX = Math.abs(tx);
+  const absY = Math.abs(ty);
+  if (absX < 0.03 && absY < 0.03) {
+    el.kpiTiltHint.textContent = "Стол выставлен ровно по уровню";
+  } else if (absX >= absY) {
+    el.kpiTiltHint.textContent = tx > 0 ? "Правый край выше левого" : "Левый край выше правого";
+  } else {
+    el.kpiTiltHint.textContent = ty > 0 ? "Задний край выше переднего" : "Передний край выше заднего";
+  }
+}
+
+function renderWorkspace() {
+  const profile = getActiveProfile();
+  if (!profile) return;
+
+  const profileSuffix = profile.name && profile.name !== "default" ? ` · [${profile.name}]` : "";
+  el.meshSummary.textContent =
+    `Сетка ${profile.x_count}×${profile.y_count} · ` +
+    `X: ${fmtAxisRange(profile.min_x)}…${fmtAxisRange(profile.max_x)} мм · ` +
+    `Y: ${fmtAxisRange(profile.min_y)}…${fmtAxisRange(profile.max_y)} мм${profileSuffix}`;
+
+  updateBaselineUI();
+  renderKPIs(profile);
+
+  // Show/hide view-specific controls
+  const is3d = state.activeView === "3d";
+  const isChart = state.activeView === "3d" || state.activeView === "2d";
+  el.chartControls.classList.toggle("hidden", !isChart);
+  el.zScaleWrap.classList.toggle("hidden", !is3d);
+  el.wireframeWrap.classList.toggle("hidden", !is3d);
+
+  el.pane3d.classList.toggle("hidden", state.activeView !== "3d");
+  el.pane2d.classList.toggle("hidden", state.activeView !== "2d");
+  el.paneDiff.classList.toggle("hidden", state.activeView !== "diff");
+  el.paneLevel.classList.toggle("hidden", state.activeView !== "level");
+
+  if (state.activeView === "3d") render3D(profile);
+  else if (state.activeView === "2d") render2D(profile);
+  else if (state.activeView === "diff") renderDiff(profile);
+  else if (state.activeView === "level") renderLeveling(profile);
+}
+
+function getDisplayGrid(profile) {
+  if (state.interpolation && profile.interpolated) return profile.interpolated;
+  return {
+    x_count: profile.x_count,
+    y_count: profile.y_count,
+    xs: profile.xs,
+    ys: profile.ys,
+    points: profile.points,
+  };
+}
+
+function render3D(profile) {
+  const grid = getDisplayGrid(profile);
+  const pal = getChartPalette();
+  const colors = COLORMAPS[state.colormap] || COLORMAPS.rdylbu;
+
+  if (!state.chart3d) state.chart3d = echarts.init(el.chart3d);
+
+  const data = [];
+  for (let yi = 0; yi < grid.y_count; yi++) {
+    const y = grid.ys[yi];
+    for (let xi = 0; xi < grid.x_count; xi++) {
+      data.push([grid.xs[xi], y, grid.points[yi][xi]]);
+    }
+  }
+
+  const minZ = profile.min_z;
+  const maxZ = profile.max_z;
+  const zMid = (minZ + maxZ) / 2;
+  // Higher zScale = tighter Z axis = more exaggerated relief
+  const baseHalf = Math.max(0.15, profile.delta * 0.8);
+  const zHalf = Math.max(baseHalf, 2.2 / state.zScale);
+  const zAxisMin = Number((zMid - zHalf).toFixed(3));
+  const zAxisMax = Number((zMid + zHalf).toFixed(3));
+
+  state.chart3d.setOption(
+    {
+      backgroundColor: "transparent",
+      tooltip: {
+        show: true,
+        backgroundColor: pal.tooltipBg,
+        borderColor: pal.tooltipBorder,
+        textStyle: { color: pal.text, fontSize: 12.5 },
+        formatter: (p) => {
+          const v = p.value;
+          if (!Array.isArray(v)) return "";
+          return `X: <b>${fmtRu(v[0], 1)} мм</b><br/>Y: <b>${fmtRu(v[1], 1)} мм</b><br/>Z: <b>${fmtRu(v[2], 4)} мм</b>`;
+        },
+      },
+      visualMap: {
+        show: true,
+        type: "continuous",
+        dimension: 2,
+        min: minZ,
+        max: maxZ === minZ ? minZ + 0.001 : maxZ,
+        orient: "horizontal",
+        left: "center",
+        top: 2,
+        itemWidth: 12,
+        itemHeight: 170,
+        calculable: false,
+        text: [`${fmtRu(maxZ, 3)} мм`, `${fmtRu(minZ, 3)} мм`],
+        textStyle: { color: pal.text, fontSize: 11.5 },
+        inRange: { color: colors },
+      },
+      xAxis3D: {
+        type: "value",
+        name: "X",
+        min: profile.min_x,
+        max: profile.max_x,
+        nameTextStyle: { color: pal.text, fontSize: 12 },
+        axisLine: { lineStyle: { color: pal.axisLine } },
+        axisLabel: { color: pal.muted, fontSize: 11, formatter: (v) => fmtAxisRange(v) },
+        splitLine: { lineStyle: { color: pal.gridLine } },
+      },
+      yAxis3D: {
+        type: "value",
+        name: "Y",
+        min: profile.min_y,
+        max: profile.max_y,
+        nameTextStyle: { color: pal.text, fontSize: 12 },
+        axisLine: { lineStyle: { color: pal.axisLine } },
+        axisLabel: { color: pal.muted, fontSize: 11, formatter: (v) => fmtAxisRange(v) },
+        splitLine: { lineStyle: { color: pal.gridLine } },
+      },
+      zAxis3D: {
+        type: "value",
+        name: "Z",
+        min: zAxisMin,
+        max: zAxisMax,
+        nameTextStyle: { color: pal.text, fontSize: 12 },
+        axisLine: { lineStyle: { color: pal.axisLine } },
+        axisLabel: { color: pal.muted, fontSize: 11, formatter: (v) => fmtRu(v, 2) },
+        splitLine: { lineStyle: { color: pal.gridLine } },
+      },
+      grid3D: {
+        top: 24,
+        bottom: 4,
+        boxWidth: 108,
+        boxDepth: 108,
+        boxHeight: 70,
+        viewControl: {
+          projection: "perspective",
+          alpha: 27,
+          beta: 16,
+          distance: 200,
+          rotateSensitivity: 1.5,
+          zoomSensitivity: 1.2,
+        },
+        light: {
+          main: { intensity: 1.15, shadow: false },
+          ambient: { intensity: 0.45 },
+        },
+      },
+      series: [
+        {
+          type: "surface",
+          data,
+          dataShape: [grid.x_count, grid.y_count],
+          shading: "color",
+          wireframe: {
+            show: state.wireframe,
+            lineStyle: { color: "rgba(15, 23, 42, 0.48)", width: 0.8 },
+          },
+        },
+      ],
+    },
+    true
+  );
+  state.chart3d.resize();
+  requestAnimationFrame(() => state.chart3d && state.chart3d.resize());
+}
+
+function getCellTextColor(val, minZ, maxZ) {
+  const span = maxZ - minZ;
+  if (span < 1e-9) return "#0F172A";
+  const norm = (val - minZ) / span;
+  if (state.colormap === "viridis") return norm < 0.55 ? "#FFFFFF" : "#0F172A";
+  if (state.colormap === "mono") return norm < 0.55 ? "#FFFFFF" : "#0F172A";
+  return norm < 0.16 || norm > 0.82 ? "#FFFFFF" : "#0F172A";
+}
+
+function render2D(profile) {
+  const grid = getDisplayGrid(profile);
+  const pal = getChartPalette();
+  const colors = COLORMAPS[state.colormap] || COLORMAPS.rdylbu;
+
+  if (!state.chart2d) state.chart2d = echarts.init(el.chart2d);
+
+  const xLabels = grid.xs.map((v) => `${fmtRu(v, 1)} мм`);
+  const yLabels = grid.ys.map((v) => `${fmtRu(v, 1)} мм`);
+  const minZ = profile.min_z;
+  const maxZ = profile.max_z;
+  const maxDim = Math.max(grid.x_count, grid.y_count);
+  const cellFontSize = maxDim >= 17 ? 9 : maxDim >= 12 ? 10 : maxDim >= 8 ? 11 : 13;
+
+  const data = [];
+  for (let yi = 0; yi < grid.y_count; yi++) {
+    for (let xi = 0; xi < grid.x_count; xi++) {
+      const z = grid.points[yi][xi];
+      data.push({
+        value: [xi, yi, z],
+        label: { color: getCellTextColor(z, minZ, maxZ) },
+      });
+    }
+  }
+
+  state.chart2d.setOption(
+    {
+      backgroundColor: "transparent",
+      animation: false,
+      tooltip: {
+        position: "top",
+        backgroundColor: pal.tooltipBg,
+        borderColor: pal.tooltipBorder,
+        textStyle: { color: pal.text, fontSize: 12.5 },
+        formatter: (p) => {
+          const v = p.value;
+          if (!Array.isArray(v)) return "";
+          return (
+            `X: <b>${fmtRu(grid.xs[v[0]], 1)} мм</b><br/>` +
+            `Y: <b>${fmtRu(grid.ys[v[1]], 1)} мм</b><br/>` +
+            `Z: <b>${fmtRu(v[2], 4)} мм</b>`
+          );
+        },
+      },
+      grid: { top: 48, bottom: 56, left: 74, right: 24 },
+      xAxis: {
+        type: "category",
+        name: "Ось X",
+        nameLocation: "middle",
+        nameGap: 32,
+        nameTextStyle: { color: pal.text, fontSize: 12 },
+        data: xLabels,
+        axisLine: { lineStyle: { color: pal.axisLine } },
+        axisTick: { alignWithLabel: true },
+        axisLabel: { color: pal.muted, fontSize: 11, interval: maxDim >= 15 ? 1 : 0 },
+      },
+      yAxis: {
+        type: "category",
+        name: "Ось Y",
+        nameLocation: "middle",
+        nameGap: 56,
+        nameTextStyle: { color: pal.text, fontSize: 12 },
+        data: yLabels,
+        axisLine: { lineStyle: { color: pal.axisLine } },
+        axisTick: { alignWithLabel: true },
+        axisLabel: { color: pal.muted, fontSize: 11, interval: 0 },
+      },
+      visualMap: {
+        type: "continuous",
+        min: minZ,
+        max: maxZ === minZ ? minZ + 0.001 : maxZ,
+        orient: "horizontal",
+        left: "center",
+        top: 2,
+        itemWidth: 12,
+        itemHeight: 170,
+        calculable: false,
+        text: [`${fmtRu(maxZ, 3)} мм`, `${fmtRu(minZ, 3)} мм`],
+        textStyle: { color: pal.text, fontSize: 11.5 },
+        inRange: { color: colors },
+      },
+      series: [
+        {
+          type: "heatmap",
+          data,
+          label: {
+            show: true,
+            fontSize: cellFontSize,
+            fontWeight: 500,
+            formatter: (p) => fmtRu(p.value[2], 3),
+          },
+          emphasis: { itemStyle: { borderColor: pal.text, borderWidth: 1.5 } },
+        },
+      ],
+    },
+    true
+  );
+  state.chart2d.resize();
+  requestAnimationFrame(() => state.chart2d && state.chart2d.resize());
+}
+
+function renderDiff(profile) {
+  const base = state.baselineProfile;
+  if (!base || base.x_count !== profile.x_count || base.y_count !== profile.y_count) {
+    el.diffEmptyBox.classList.remove("hidden");
+    el.diffChartWrap.classList.add("hidden");
+    return;
+  }
+
+  el.diffEmptyBox.classList.add("hidden");
+  el.diffChartWrap.classList.remove("hidden");
+
+  const pal = getChartPalette();
+  if (!state.chartDiff) state.chartDiff = echarts.init(el.chartDiff);
+
+  const xLabels = profile.xs.map((v) => `${fmtRu(v, 1)} мм`);
+  const yLabels = profile.ys.map((v) => `${fmtRu(v, 1)} мм`);
+
+  let maxAbs = 0.001;
+  const data = [];
+  for (let yi = 0; yi < profile.y_count; yi++) {
+    for (let xi = 0; xi < profile.x_count; xi++) {
+      const d = profile.points[yi][xi] - base.points[yi][xi];
+      if (Math.abs(d) > maxAbs) maxAbs = Math.abs(d);
+      data.push([xi, yi, d]);
+    }
+  }
+
+  const deltaChange = profile.delta - base.delta;
+  el.diffSummaryBar.textContent =
+    `Изменение дельты: ${fmtSigned(deltaChange, 4)} мм (было ${fmtRu(base.delta, 3)} → стало ${fmtRu(profile.delta, 3)} мм) · Синий = ниже, Красный = выше`;
+
+  const maxDim = Math.max(profile.x_count, profile.y_count);
+  const cellFontSize = maxDim >= 10 ? 10 : 12.5;
+
+  const styledData = data.map(([xi, yi, d]) => ({
+    value: [xi, yi, d],
+    label: { color: Math.abs(d) > maxAbs * 0.62 ? "#FFFFFF" : "#0F172A" },
+  }));
+
+  state.chartDiff.setOption(
+    {
+      backgroundColor: "transparent",
+      animation: false,
+      tooltip: {
+        position: "top",
+        backgroundColor: pal.tooltipBg,
+        borderColor: pal.tooltipBorder,
+        textStyle: { color: pal.text, fontSize: 12.5 },
+        formatter: (p) => {
+          const v = p.value;
+          if (!Array.isArray(v)) return "";
+          return (
+            `X: <b>${fmtRu(profile.xs[v[0]], 1)} мм</b><br/>` +
+            `Y: <b>${fmtRu(profile.ys[v[1]], 1)} мм</b><br/>` +
+            `ΔZ: <b>${fmtSigned(v[2], 4)} мм</b>`
+          );
+        },
+      },
+      grid: { top: 48, bottom: 56, left: 74, right: 24 },
+      xAxis: {
+        type: "category",
+        name: "Ось X",
+        nameLocation: "middle",
+        nameGap: 32,
+        nameTextStyle: { color: pal.text, fontSize: 12 },
+        data: xLabels,
+        axisLine: { lineStyle: { color: pal.axisLine } },
+        axisLabel: { color: pal.muted, fontSize: 11 },
+      },
+      yAxis: {
+        type: "category",
+        name: "Ось Y",
+        nameLocation: "middle",
+        nameGap: 56,
+        nameTextStyle: { color: pal.text, fontSize: 12 },
+        data: yLabels,
+        axisLine: { lineStyle: { color: pal.axisLine } },
+        axisLabel: { color: pal.muted, fontSize: 11 },
+      },
+      visualMap: {
+        type: "continuous",
+        min: -maxAbs,
+        max: maxAbs,
+        orient: "horizontal",
+        left: "center",
+        top: 2,
+        itemWidth: 12,
+        itemHeight: 170,
+        calculable: false,
+        text: [`+${fmtRu(maxAbs, 3)} мм`, `−${fmtRu(maxAbs, 3)} мм`],
+        textStyle: { color: pal.text, fontSize: 11.5 },
+        inRange: { color: DIFF_COLORS },
+      },
+      series: [
+        {
+          type: "heatmap",
+          data: styledData,
+          label: {
+            show: true,
+            fontSize: cellFontSize,
+            fontWeight: 600,
+            formatter: (p) => fmtSigned(p.value[2], 3),
+          },
+        },
+      ],
+    },
+    true
+  );
+  state.chartDiff.resize();
+  requestAnimationFrame(() => state.chartDiff && state.chartDiff.resize());
+}
+
+function renderCornerCard(targetEl, title, zVal, refZ) {
+  const diff = zVal - refZ; // >0 means too high -> lower; <0 means too low -> raise
+  const absDiff = Math.abs(diff);
+  let actionHtml = "";
+  let detail = `Высота: ${fmtRu(zVal, 3)} мм (Δ ${fmtSigned(diff, 3)} мм)`;
+
+  if (absDiff < 0.015) {
+    actionHtml = `<span class="act-ok">✓ В норме</span>`;
+  } else {
+    const isHigh = diff > 0;
+    const arrow = isHigh ? "↓ Опустить" : "↑ Поднять";
+    const cls = isHigh ? "act-down" : "act-up";
+    let turnsText = "";
+    if (state.screwPitch > 0) {
+      const turns = absDiff / state.screwPitch;
+      const minutes = Math.round(turns * 60);
+      turnsText = ` · ~${fmtRu(turns, 2)} об. (${minutes} мин. по часам)`;
+    }
+    actionHtml = `<span class="${cls}">${arrow} на ${fmtRu(absDiff, 3)} мм</span>`;
+    detail += turnsText;
+  }
+
+  targetEl.innerHTML = `
+    <div class="corner-name">${title}</div>
+    <div class="corner-action tabular-nums">${actionHtml}</div>
+    <div class="corner-detail tabular-nums">${detail}</div>
+  `;
+}
+
+function renderLeveling(profile) {
+  const c = profile.corners;
+  const refZ = profile.mean_z;
+  renderCornerCard(el.cornerBL, "Задний левый", c.back_left, refZ);
+  renderCornerCard(el.cornerBR, "Задний правый", c.back_right, refZ);
+  renderCornerCard(el.cornerFL, "Передний левый", c.front_left, refZ);
+  renderCornerCard(el.cornerFR, "Передний правый", c.front_right, refZ);
+
+  const centerDiff = c.center - refZ;
+  el.cornerCenter.innerHTML = `
+    <span><strong>Центр стола:</strong> ${fmtRu(c.center, 3)} мм (относительно среднего: ${fmtSigned(centerDiff, 3)} мм)</span>
+    <span class="muted-xs">Средняя плоскость: ${fmtRu(refZ, 3)} мм</span>
+  `;
+
+  // Smart engineering diagnosis
+  const tiltMag = Math.hypot(profile.tilt_x || 0, profile.tilt_y || 0);
+  const warpage = profile.plane_rms || 0;
+  let msg = "";
+  if (profile.delta <= 0.15) {
+    msg = "<strong>Диагноз:</strong> Отличная геометрия стола (дельта ≤ 0,15 мм). Дополнительная механическая регулировка не требуется — автокомпенсация сетки легко справится.";
+  } else if (tiltMag > warpage * 3.5) {
+    msg = `<strong>Диагноз:</strong> Основная причина перепада — <strong>наклон всей плоскости стола</strong> (Tilt X: ${fmtSigned(profile.tilt_x, 3)} мм, Y: ${fmtSigned(profile.tilt_y, 3)} мм), сама пластина ровная (кривизна ${fmtRu(warpage, 3)} мм). Регулировка винтов по углам выше даст заметное улучшение.`;
+  } else {
+    const shape = centerDiff > 0.03 ? "выпуклость в центре (горб)" : centerDiff < -0.03 ? "прогиб в центре (чаша)" : "неравномерная деформация (седло/волна)";
+    msg = `<strong>Диагноз:</strong> Присутствует <strong>${shape}</strong> (остаточная кривизна пластины ${fmtRu(warpage, 3)} мм). Сначала выровняйте углы, а остаточную неровность можно компенсировать сеткой Klipper или подкладкой алюминиевого скотча под PEI-лист.`;
+  }
+  el.levelDiagnosis.innerHTML = msg;
+}
+
+function handleLoadResult(res, fromRefresh, silentAuto) {
+  if (!res || res.cancelled) return;
+
+  if (res.file_path !== undefined) el.filePathInput.value = res.file_path;
+  if (res.recent_files) updateRecentDatalist(res.recent_files);
+
+  if (!res.ok) {
+    showGlobalError(res.error || "Ошибка чтения файла");
+    setFileStatus("Ошибка", false);
+    return;
+  }
+
+  showGlobalError("");
+  if (fromRefresh) {
+    setFileStatus(
+      res.changed ? `Обновлено · ${res.checked_at}` : `Актуально · ${res.checked_at}`,
+      res.changed
+    );
+    if (res.changed) {
+      showToast(silentAuto ? "Файл обновился — карта перестроена" : "Карта стола обновлена");
+    } else if (!silentAuto) {
+      showToast("Изменений в файле нет");
+    }
+  } else {
+    setFileStatus(`${res.file_name} · ${res.mtime}`, true);
+  }
+
+  setProfiles(res.profiles, res.default_index, fromRefresh && res.changed);
+}
+
+async function loadFromPath(fromRefresh = false, silentAuto = false) {
+  const api = getApi();
+  if (!api) return;
+  const path = el.filePathInput.value.trim();
+  if (!path) {
+    if (!silentAuto) showGlobalError("Укажите путь к файлу printer.cfg или нажмите «Обзор»");
+    return;
+  }
+
+  if (fromRefresh && !silentAuto) {
+    el.refreshBtn.classList.remove("spinning");
+    void el.refreshBtn.offsetWidth;
+    el.refreshBtn.classList.add("spinning");
+  }
+
+  const res = await api.load_file(path);
+  handleLoadResult(res, fromRefresh, silentAuto);
+}
+
+async function browseFile() {
+  const api = getApi();
+  if (!api) return;
+  const res = await api.browse_file();
+  handleLoadResult(res, false, false);
+}
+
+async function parseAndShowText(text, label) {
+  const api = getApi();
+  if (!api) return false;
+  const res = await api.parse_raw_text(text);
+  if (!res.ok) {
+    el.manualErrorBox.textContent = res.error;
+    el.manualErrorBox.classList.remove("hidden");
+    return false;
+  }
+  el.manualErrorBox.classList.add("hidden");
+  showGlobalError("");
+  setFileStatus(label || "Ручной ввод", true);
+  setProfiles(res.profiles, res.default_index, false);
+  closeDrawers();
+  return true;
+}
+
+function setAutoWatch(enabled) {
+  state.autoWatch = Boolean(enabled);
+  el.autoWatchBtn.classList.toggle("active", state.autoWatch);
+  const api = getApi();
+  if (api) api.save_preferences({ auto_watch: state.autoWatch });
+
+  clearInterval(state.watchTimer);
+  if (state.autoWatch) {
+    state.watchTimer = setInterval(async () => {
+      const p = el.filePathInput.value.trim();
+      const a = getApi();
+      if (!p || !a) return;
+      const chk = await a.check_file_changed(p);
+      if (chk && chk.changed) {
+        await loadFromPath(true, true);
+      }
+    }, 1500);
+    showToast("Автообновление файла включено");
+  }
+}
+
+async function saveCurrentPng() {
+  const api = getApi();
+  if (!api) return;
+  const chart =
+    state.activeView === "3d"
+      ? state.chart3d
+      : state.activeView === "diff"
+      ? state.chartDiff
+      : state.chart2d;
+  if (!chart) {
+    showToast("Перейдите на вкладку 3D, 2D или Разница для экспорта PNG");
+    return;
+  }
+
+  const pal = getChartPalette();
+  const dataUrl = chart.getDataURL({
+    type: "png",
+    pixelRatio: 2,
+    backgroundColor: pal.bg,
+  });
+
+  const profile = getActiveProfile();
+  const name = `bed_mesh_${profile ? profile.name : "map"}_${state.activeView}.png`;
+  const res = await api.save_png(dataUrl, name);
+  if (res && res.ok) showToast(`Сохранено: ${res.path}`);
+  else if (res && res.error) showGlobalError(res.error);
+}
+
+async function copyReport() {
+  const p = getActiveProfile();
+  if (!p) return;
+  const rating = (RATINGS[p.rating] || RATINGS.good).label;
+  const report = [
+    `Карта стола (${p.x_count}×${p.y_count}, профиль: ${p.name})`,
+    `Дельта: ${fmtRu(p.delta, 4)} мм (${rating})`,
+    `Min: ${fmtRu(p.min_z, 3)} мм (${fmtAxisRange(p.min_pos.x)}; ${fmtAxisRange(p.min_pos.y)}) | Max: ${fmtRu(p.max_z, 3)} мм (${fmtAxisRange(p.max_pos.x)}; ${fmtAxisRange(p.max_pos.y)})`,
+    `Среднее: ${fmtRu(p.mean_z, 3)} мм | RMS: ${fmtRu(p.rms, 3)} мм | Кривизна: ${fmtRu(p.plane_rms, 3)} мм`,
+    `Наклон (Tilt): X ${fmtSigned(p.tilt_x, 3)} мм, Y ${fmtSigned(p.tilt_y, 3)} мм`,
+  ].join("\n");
+
+  try {
+    await navigator.clipboard.writeText(report);
+    showToast("Отчёт скопирован в буфер обмена");
+  } catch {
+    showToast("Не удалось скопировать отчёт");
+  }
+}
+
+function openDrawer(drawerEl) {
+  closeDrawers();
+  el.drawerBackdrop.classList.remove("hidden");
+  drawerEl.classList.remove("hidden");
+}
+
+function closeDrawers() {
+  el.drawerBackdrop.classList.add("hidden");
+  el.manualDrawer.classList.add("hidden");
+  el.guideDrawer.classList.add("hidden");
+  el.printerCfgDrawer.classList.add("hidden");
+}
+
+function setInstructionTab(tabId) {
+  document.querySelectorAll(".inst-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.inst === tabId);
+  });
+  ["klipper", "zmod", "flashforge", "creality", "elegoo", "bambu", "marlin"].forEach((id) => {
+    const pane = document.getElementById(`inst-${id}`);
+    if (pane) pane.classList.toggle("hidden", id !== tabId);
+  });
+}
+
+function setView(view) {
+  state.activeView = view;
+  [el.tab3d, el.tab2d, el.tabDiff, el.tabLevel].forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === view);
+  });
+  renderWorkspace();
+}
+
+function bindDragAndDrop() {
+  let dragDepth = 0;
+  window.addEventListener("dragenter", (e) => {
+    e.preventDefault();
+    dragDepth++;
+    el.dropOverlay.classList.remove("hidden");
+  });
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("dragleave", () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) el.dropOverlay.classList.add("hidden");
+  });
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    el.dropOverlay.classList.add("hidden");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        parseAndShowText(reader.result, `Файл: ${file.name}`);
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
+function bindEvents() {
+  el.themeToggleBtn.addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+  el.browseBtn.addEventListener("click", browseFile);
+  el.emptyBrowseBtn.addEventListener("click", browseFile);
+  el.refreshBtn.addEventListener("click", () => loadFromPath(true, false));
+  el.autoWatchBtn.addEventListener("click", () => setAutoWatch(!state.autoWatch));
+  el.closeErrorBtn.addEventListener("click", () => showGlobalError(""));
+
+  el.filePathInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      loadFromPath(false, false);
+    }
+  });
+
+  el.profileSelect.addEventListener("change", () => {
+    state.activeProfileIndex = Number(el.profileSelect.value) || 0;
+    renderWorkspace();
+  });
+
+  [el.tab3d, el.tab2d, el.tabDiff, el.tabLevel].forEach((btn) => {
+    btn.addEventListener("click", () => setView(btn.dataset.view));
+  });
+
+  el.interpToggle.addEventListener("change", () => {
+    state.interpolation = el.interpToggle.checked;
+    const api = getApi();
+    if (api) api.save_preferences({ interpolation: state.interpolation });
+    renderWorkspace();
+  });
+
+  el.wireframeToggle.addEventListener("change", () => {
+    state.wireframe = el.wireframeToggle.checked;
+    const api = getApi();
+    if (api) api.save_preferences({ wireframe: state.wireframe });
+    renderWorkspace();
+  });
+
+  el.zScaleSlider.addEventListener("input", () => {
+    state.zScale = Number(el.zScaleSlider.value) || 2.5;
+    el.zScaleVal.textContent = `${fmtRu(state.zScale, 1)}×`;
+    if (state.activeView === "3d") renderWorkspace();
+  });
+
+  el.colormapSelect.addEventListener("change", () => {
+    state.colormap = el.colormapSelect.value;
+    const api = getApi();
+    if (api) api.save_preferences({ colormap: state.colormap });
+    renderWorkspace();
+  });
+
+  el.screwPitchSelect.addEventListener("change", () => {
+    state.screwPitch = Number(el.screwPitchSelect.value);
+    const api = getApi();
+    if (api) api.save_preferences({ screw_pitch: state.screwPitch });
+    if (state.activeView === "level") renderWorkspace();
+  });
+
+  el.pinBaselineBtn.addEventListener("click", () => {
+    if (state.baselinePinned) {
+      state.baselinePinned = false;
+      state.baselineProfile = null;
+      showToast("Базовая карта сброшена");
+    } else {
+      const p = getActiveProfile();
+      if (!p) return;
+      state.baselineProfile = p;
+      state.baselinePinned = true;
+      showToast("Текущая карта зафиксирована как база");
+    }
+    renderWorkspace();
+  });
+
+  el.diffPinNowBtn.addEventListener("click", () => {
+    const p = getActiveProfile();
+    if (!p) return;
+    state.baselineProfile = p;
+    state.baselinePinned = true;
+    showToast("База зафиксирована — обновите файл после регулировки");
+    renderWorkspace();
+  });
+
+  el.copyReportBtn.addEventListener("click", copyReport);
+  el.savePngBtn.addEventListener("click", saveCurrentPng);
+
+  // Drawers
+  el.openManualBtn.addEventListener("click", () => openDrawer(el.manualDrawer));
+  el.emptyManualBtn.addEventListener("click", () => openDrawer(el.manualDrawer));
+  el.openGuideBtn.addEventListener("click", () => openDrawer(el.guideDrawer));
+  el.openPrinterCfgBtn.addEventListener("click", () => openDrawer(el.printerCfgDrawer));
+  el.emptyGuideBtn.addEventListener("click", () => openDrawer(el.printerCfgDrawer));
+  el.drawerBackdrop.addEventListener("click", closeDrawers);
+  document.querySelectorAll("[data-close-drawer]").forEach((b) => b.addEventListener("click", closeDrawers));
+
+  // Presets
+  el.presetSmallBtn.addEventListener("click", () => { el.manualInput.value = PRESET_SMALL; });
+  el.presetLargeBtn.addEventListener("click", () => { el.manualInput.value = PRESET_LARGE; });
+  el.emptyPreset5Btn.addEventListener("click", () => parseAndShowText(PRESET_SMALL, "Пример 5×5"));
+  el.emptyPreset10Btn.addEventListener("click", () => parseAndShowText(PRESET_LARGE, "Пример 10×10"));
+  el.buildBtn.addEventListener("click", () => parseAndShowText(el.manualInput.value, "Ручной ввод"));
+
+  document.querySelectorAll(".inst-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setInstructionTab(btn.dataset.inst));
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDrawers();
+    if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) {
+      e.preventDefault();
+      if (el.filePathInput.value.trim()) loadFromPath(true, false);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (state.chart3d && state.activeView === "3d") state.chart3d.resize();
+    if (state.chart2d && state.activeView === "2d") state.chart2d.resize();
+    if (state.chartDiff && state.activeView === "diff") state.chartDiff.resize();
+  });
+
+  bindDragAndDrop();
+}
+
+async function initApp() {
+  const ids = [
+    "dropOverlay", "filePathInput", "recentFilesList", "refreshBtn", "autoWatchBtn",
+    "browseBtn", "openPrinterCfgBtn", "openManualBtn", "openGuideBtn", "themeToggleBtn", "globalErrorBar",
+    "globalErrorText", "closeErrorBtn", "emptyState", "emptyBrowseBtn", "emptyManualBtn",
+    "emptyPreset5Btn", "emptyPreset10Btn", "emptyGuideBtn", "workspace", "fileStatusBadge",
+    "fileStatusText", "meshSummary", "profileSelectorWrap", "profileSelect",
+    "pinBaselineBtn", "pinBaselineLabel", "copyReportBtn", "savePngBtn", "kpiDelta",
+    "kpiRatingBadge", "kpiRatingText", "kpiDeltaDiff", "kpiDeltaSub", "kpiMinMax", "kpiMinMaxPos",
+    "kpiRms", "kpiWarpage", "kpiTilt", "kpiTiltHint", "tab3d", "tab2d", "tabDiff",
+    "tabLevel", "diffTabDot", "chartControls", "zScaleWrap", "zScaleSlider", "zScaleVal",
+    "wireframeWrap", "wireframeToggle", "interpWrap", "interpToggle", "colormapSelect",
+    "pane3d", "pane2d", "paneDiff", "paneLevel", "chart3d", "chart2d", "chartDiff",
+    "diffEmptyBox", "diffPinNowBtn", "diffChartWrap", "diffSummaryBar", "screwPitchSelect",
+    "cornerBL", "cornerBR", "cornerCenter", "cornerFL", "cornerFR", "levelDiagnosis",
+    "drawerBackdrop", "manualDrawer", "guideDrawer", "printerCfgDrawer", "presetSmallBtn", "presetLargeBtn",
+    "manualInput", "manualErrorBox", "buildBtn", "toast",
+  ];
+  ids.forEach((id) => { el[id] = document.getElementById(id); });
+
+  el.manualInput.value = PRESET_SMALL;
+  bindEvents();
+
+  const api = getApi();
+  if (api) {
+    const initial = await api.get_initial_state();
+    applyTheme(initial.theme || "dark");
+    updateRecentDatalist(initial.recent_files || []);
+    state.interpolation = initial.interpolation !== false;
+    state.wireframe = initial.wireframe !== false;
+    state.colormap = initial.colormap || "rdylbu";
+    state.screwPitch = initial.screw_pitch !== undefined ? Number(initial.screw_pitch) : 0.5;
+
+    el.interpToggle.checked = state.interpolation;
+    el.wireframeToggle.checked = state.wireframe;
+    el.colormapSelect.value = state.colormap;
+    el.screwPitchSelect.value = String(state.screwPitch);
+
+    if (initial.file_path) {
+      el.filePathInput.value = initial.file_path;
+      await loadFromPath(false, false);
+    }
+    if (initial.auto_watch && initial.file_path) {
+      setAutoWatch(true);
+    }
+  }
+}
+
+window.addEventListener("pywebviewready", initApp);
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => { if (!el.filePathInput) initApp(); }, 150);
+});
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# PyInstaller build artifacts & binaries
+build/
+dist/
+*.spec
+*.exe
+
+# Local runtime settings & downloaded vendor bundles
+settings.json
+ui/vendor/
