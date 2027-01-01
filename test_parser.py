@@ -9,24 +9,24 @@ from app import BedMeshAPI
 
 SAMPLE_CFG = """
 [bed_mesh]
-mesh_min: -105, -105
-mesh_max: 105, 105
+mesh_min: 10, 10
+mesh_max: 210, 210
 
 #*# <---------------------- SAVE_CONFIG ---------------------->
 #*# [bed_mesh default]
 #*# version = 1
 #*# points =
-#*# \t  -1.600000, -1.607500, -1.597500, -1.612500, -1.655000
-#*# \t  -1.672500, -1.547500, -1.555000, -1.547500, -1.612500
-#*# \t  -1.660000, -1.585000, -1.525000, -1.522500, -1.587500
-#*# \t  -1.642500, -1.645000, -1.520000, -1.590000, -1.637500
-#*# \t  -1.705000, -1.697500, -1.642500, -1.705000, -1.755000
+#*# \t  -0.085000, -0.052500, -0.030000, -0.047500, -0.095000
+#*# \t  -0.040000,  0.015000,  0.045000,  0.010000, -0.050000
+#*# \t  -0.015000,  0.050000,  0.095000,  0.042500, -0.025000
+#*# \t  -0.055000,  0.005000,  0.035000,  0.000000, -0.065000
+#*# \t  -0.110000, -0.075000, -0.055000, -0.080000, -0.120000
 #*# x_count = 5
 #*# y_count = 5
-#*# min_x = -105.0
-#*# max_x = 105.0
-#*# min_y = -105.0
-#*# max_y = 105.0
+#*# min_x = 10.0
+#*# max_x = 210.0
+#*# min_y = 10.0
+#*# max_y = 210.0
 """
 
 
@@ -37,17 +37,17 @@ def test_parse_full_printer_cfg():
     assert p.name == "default"
     assert p.x_count == 5
     assert p.y_count == 5
-    assert pytest.approx(p.min_z, abs=1e-6) == -1.755
-    assert pytest.approx(p.max_z, abs=1e-6) == -1.520
-    assert pytest.approx(p.delta, abs=1e-6) == 0.235
+    assert pytest.approx(p.min_z, abs=1e-6) == -0.120
+    assert pytest.approx(p.max_z, abs=1e-6) == 0.095
+    assert pytest.approx(p.delta, abs=1e-6) == 0.215
 
     data = p.to_dict()
-    # 5x5 interpolates to 17x17 (matching printer-hub.ru)
+    # 5x5 interpolates to 17x17
     assert data["interpolated"]["x_count"] == 17
     assert data["interpolated"]["y_count"] == 17
     # Original nodes must be preserved at stride 4
-    assert pytest.approx(data["interpolated"]["points"][0][0], abs=1e-6) == -1.600
-    assert pytest.approx(data["interpolated"]["points"][16][16], abs=1e-6) == -1.755
+    assert pytest.approx(data["interpolated"]["points"][0][0], abs=1e-6) == -0.085
+    assert pytest.approx(data["interpolated"]["points"][16][16], abs=1e-6) == -0.120
 
 
 def test_parse_multiple_profiles_picks_last_default():
@@ -134,7 +134,7 @@ def test_api_file_load_and_background_refresh(tmp_path: Path, monkeypatch):
     first = api.load_file(str(cfg_file))
     assert first["ok"] is True
     assert first["changed"] is True
-    assert pytest.approx(first["profiles"][0]["delta"], abs=1e-6) == 0.235
+    assert pytest.approx(first["profiles"][0]["delta"], abs=1e-6) == 0.215
 
     # Second load without modification -> changed is False
     second = api.load_file(str(cfg_file))
@@ -142,13 +142,13 @@ def test_api_file_load_and_background_refresh(tmp_path: Path, monkeypatch):
     assert second["changed"] is False
 
     # Background update to printer.cfg -> changed is True and new delta reflected
-    updated_cfg = SAMPLE_CFG.replace("-1.755000", "-1.855000")
+    updated_cfg = SAMPLE_CFG.replace("-0.120000", "-0.220000")
     cfg_file.write_text(updated_cfg, encoding="utf-8")
 
     third = api.load_file(str(cfg_file))
     assert third["ok"] is True
     assert third["changed"] is True
-    assert pytest.approx(third["profiles"][0]["delta"], abs=1e-6) == 0.335
+    assert pytest.approx(third["profiles"][0]["delta"], abs=1e-6) == 0.315
     assert str(cfg_file) in third["recent_files"]
 
 
