@@ -1,21 +1,62 @@
-MIT License
+Non-Commercial Attribution Software License (NC-BY)
 
-Copyright (c) 2027 FASO
+Copyright (c) 2027 FASO. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+================================================================================
+ENGLISH
+================================================================================
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software, source code, and associated documentation files (the "Software"),
+to use, copy, modify, merge, publish, and distribute the Software and its
+modifications, subject to the following strict conditions:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. NON-COMMERCIAL USE ONLY:
+   You may NOT use the Software, nor any modified or derivative versions of the
+   Software, for any commercial purpose whatsoever (including, without
+   limitation, selling the Software or its derivatives, bundling it with paid
+   products or services, using it to provide paid services, or monetizing it
+   directly or indirectly) without prior written permission from the original
+   author.
+
+2. MANDATORY ATTRIBUTION:
+   Any copy, redistribution, or modified/derivative version of the Software MUST
+   retain this copyright notice, this license text, and clearly credit the
+   original author ("FASO — Bed Mesh Studio") along with a reference to the
+   original source repository.
+
+3. NO WARRANTY:
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+   OR OTHER DEALINGS IN THE SOFTWARE.
+
+================================================================================
+РУССКИЙ (ПЕРЕВОД ДЛЯ УДОБСТВА)
+================================================================================
+
+Настоящим безвозмездно предоставляется разрешение любому лицу, получившему
+копию данного программного обеспечения, исходного кода и сопутствующей
+документации (далее — «ПО»), использовать, копировать, модифицировать,
+объединять, публиковать и распространять данное ПО и его модификации при
+соблюдении следующих обязательных условий:
+
+1. ЗАПРЕТ КОММЕРЧЕСКОГО ИСПОЛЬЗОВАНИЯ:
+   Запрещается использовать данное ПО, а также любые его модификации и
+   производные версии в любых коммерческих целях (включая, но не ограничиваясь:
+   продажу ПО или его модификаций, включение в платные продукты или сервисы,
+   оказание платных услуг с его использованием, любую прямую или косвенную
+   монетизацию) без предварительного письменного разрешения исходного автора.
+
+2. ОБЯЗАТЕЛЬНОЕ УПОМИНАНИЕ АВТОРА:
+   Любая копия, распространяемая сборка или модифицированная/производная версия
+   ПО обязана сохранять данное уведомление об авторских правах, текст настоящей
+   лицензии и явно указывать автора исходной программы («FASO — Bed Mesh Studio»)
+   со ссылкой на исходный репозиторий.
+
+3. ОТСУТСТВИЕ ГАРАНТИЙ:
+   ПО предоставляется «КАК ЕСТЬ», без каких-либо явных или подразумеваемых
+   гарантий. Автор не несёт ответственности за любые убытки или претензии,
+   связанные с использованием данного ПО.
